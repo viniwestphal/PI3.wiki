@@ -16,15 +16,47 @@ Implementar uma câmera baseada em microcontroladores capaz de detectar veículo
 - Implementar e testar o modelo em um microcontrolador.
 
 ## Metodologia
-Este capítulo trata das ferramentas utilizadas para desenvolvimento do projeto. Em ordem cronológica, foi realizada uma revisão de literatura abordando os conceitos de sistemas embarcados com uso de microcontroladores, os conceitos básicos de aprendizado de máquina voltado à visão computacional para detecção de objetos, e como a implementação de aprendizado de máquina em sistemas embarcados pode ser feita através de TinyML. Em seguida é feita uma análise dos principais modelos de detecção de objetos e suas principais limitações para sistemas embarcados. Por fim busca-se treinar um modelo para detecção de veículos para testar seu funcionamento rodando diretamente em um microcontrolador. 
+Este capítulo trata das ferramentas utilizadas para desenvolvimento do projeto. Em ordem cronológica, foi realizada uma revisão de literatura abordando os conceitos de sistemas embarcados, o uso de módulos de câmera integrados a microcontroladores, os conceitos básicos de aprendizado de máquina voltado à visão computacional para detecção de objetos, e como a implementação de aprendizado de máquina em sistemas embarcados pode ser feita através de TinyML. Em seguida é feita uma análise dos principais modelos de detecção de objetos e suas principais limitações para sistemas embarcados. Por fim busca-se treinar um modelo para detecção de veículos para testar seu funcionamento rodando diretamente em um microcontrolador utilizando uma câmera integrada. 
 
 ### Sistemas embarcados
+Sistemas embarcados são sistemas computacionais especializados, projetados incluindo uma combinação de hardware eletrônico e partes mecânicas junto a software para desempenhar uma função específica. Sistemas embarcados modernos são geralmente baseados em microcontroladores, o que acarreta em restrições em termos de poder de processamento, memória e armazenamento. São otimizados para eficiência e possuem recursos limitados em comparação à sistemas computacionais de uso geral. 
+
 ### Computação de borda
+Computação de borda é um conceito na computação que envolve processamento de informação mais próximo de onde é realizada a geração dos dados, ao invés de depender de um servidor centralizado baseado em nuvem. O termo surge pois o modelo busca trazer poder computacional e armazenamento mais próximos de onde as informações são geradas, tipicamente dentro ou perto da "borda" da rede de informações, reduzindo latência e uso de largura de banda enquanto permite tempos de resposta mais rápidos e um processamento de dados mais eficiente.
+
 ### Microcontroladores
+De maneira geral, microcontroladores são circuitos integrados compactos que funcionam como um pequeno computador em um único chip semicondutor. São projetados para uso em aplicações embarcadas, em contraste com os microprocessadores usados em computadores pessoais ou em outra aplicação de propósito geral composta por vários chips discretos. Operam de maneira eficiente com um consumo de potência mínimo, o que os torna ideal para dispositivos alimentados por bateria ou sistemas onde a eficiência de energia é crucial.
+
+Existem diversos microcontroladores disponíveis no mercado que suportam interface à câmera para aplicações diversas. Os mais populares incluem:
+
+- ESP32-CAM: é um microcontrolador que possui uma câmera de vídeo integrada e um leitor para cartão microSD para armazenamento, além de possuir Wi-Fi e Bluetooth integrados. 
+
+- Raspberry Pi: apesar de não ser estritamente um microcontrolador, as placas Raspberry Pi são computadores de placa única (single-board computers) que suportam módulos de câmera, sendo capazes de gerenciar tarefas de processamento de imagem, ainda permitindo uma configuração embarcada. Assim como o ESP32-CAM, também incluem Wi-Fi e leitor para cartão microSD.
+
+- Arduino: o popular microcontrolador Arduino não possui suporte nativo à câmeras, porém existem "shields" para serem usados para interface de câmeras. Entretanto o Arduino também não possui suporte nativo a Wi-Fi e leitor de cartão microSD, o que o torna uma opção menos atrativa em comparação aos demais microcontroladores que já possuem essas funções.
+
 ### Aprendizado de máquina
+Aprendizado de máquina é um subcampo da Inteligência Artificial (IA) que envolve a criação de algoritmos e modelos que permitem computadores aprender e fazer previsões ou decisões baseado em dados, sem programação explícita. O objetivo primário do aprendizado de máquina é desenvolver algoritmos que possam aprender automaticamente e melhorar a partir de experiência ou informações.
+
+### Redes Neurais
+
+### Aprendizado Profundo
+
 ### Aprendizado de máquina minúsculo (TinyML)
+Aprendizado de máquina minúsculo (do inglês TinyML) se refere ao campo de Aprendizado de Máquina que foca em executar modelos diretamente em dispositivos com recursos limitados como microcontroladores.
+Esse conceito está fortemente atrelado ao conceito de computação de borda, onde combinando as tecnologias busca-se a implementação de modelos de aprendizado de máquina diretamente nos dispositivos de borda, aumentando ainda mais sua capacidades para análise, automação e tomada de decisões local, sem depender fortemente de uma infraestrutura centralizada de nuvem. 
+
+Entretanto, desenvolver modelos TinyML requer otimização e criação de algoritmos leves para que possam executar de maneira eficiente dentro das restrições desses dispositivos. Técnicas como quantização de modelo, poda e arquiteturas especializadas são usadas para reduzir o tamanho dos modelos ainda mantendo uma precisão aceitável.
+
+### Detecção de Objetos
+Detecção de objetos é uma técnica de visão computacional usada para identificar e localizar objetos dentro de imagens ou vídeos. Envolve a detecção de instâncias de objetos dentro de uma imagem e determinar sua classe ou categoria específica, assim como sua localização específica dentro da imagem.
+
 ### Modelos de detecção de objetos
-* FOMO
+Existem diversas abordagens para detecção de objetos, alguns dos métodos mais populares incluem o uso de abordagens baseadas em Aprendizado Profundo, que utilizam redes neurais profundas, como Redes Neurais Convolucionais (CNNs).
+
+* YOLO: uma arquitetura proeminente para detecção de objetos é YOLO (You Only Look Once), um sistema de detecção de objetos em tempo real que divide uma imagem em grades e prevê caixas delimitadores (bounding boxes) e probabilidade de classes partindo diretamente das células da grade.
+
+* FOMO: 
 
 ### Treinamento
 * Workflow
