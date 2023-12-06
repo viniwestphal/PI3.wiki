@@ -70,10 +70,34 @@ FOMO divide uma imagem de entrada em uma grade e executa o equivalente a classif
 
 ![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo.png)
 
-Entretanto, assim como numa versão mais leve do modelo YOLO, o modelo FOMO trás consigo desvantagens.
+A resolução pode ser ajustada dependendo da situação de uso, é possível treinar o modelo em uma resolução menor, e redimensioná-la durante a inferência.
+Devido a natureza totalmente convolucional do modelo FOMO, apenas a proporção da imagem é fixa e é possível usá-lo como complemento para qualquer rede convolucional de imagens (incluindo modelos de transferência de aprendizado)
+De acordo com seus desenvolvedores, o modelo FOMO pode ter um desempenho muito melhor em um maior número de objetos pequenos do que YOLOv5.
 
-### Treinamento
-* Fluxo de trabalho
+Entretanto, assim como numa versão mais leve do modelo YOLO, o modelo FOMO trás consigo desvantagens e limitações.
+
+Observa-se que tamanho das células das grades é de 1/8 da resolução de entrada num formato quadrado, é ideal que os objetos sejam todos de tamanho similar e ocupem uma grade por completo. 
+Isso porque FOMO executa a detecção de objetos em cada uma das células e determina a probabilidade de um objeto estar presente naquela célula. Então é escolhido o objeto com maior probabilidade daquela célula para representar o centroide. 
+
+![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo_inference.png)
+
+É ideal que os objetos sejam todos de tamanho similar. Como FOMO executa detecção de objetos em cada uma das grades, que basicamente são quadrados com 1/8 da resolução de entrada, é possíve
+
+Works better if the objects have a similar size
+
+FOMO can be thought of as object detection where the bounding boxes are all square and, with the default configuration, 1/8th of the resolution of the input. This means it operates best when the objects are all of a similar size. For many use cases, for example, those with a fixed location of the camera, it isn't a problem.
+
+Objects shouldn’t be too close to each other.
+
+If your classes are “screw,” “nail,” “bolt,” each cell (or grid) will be either “screw,” “nail,” “bolt,” and "background.” It's thus not possible to detect distinct objects where their centroids occupy the same cell in the output. It is possible, though, to increase the resolution of the image (or to decrease the heat map factor) to reduce this limitation.
+
+In short, if we make the following two constraining assumptions:
+
+All bounding boxes are square and have a fixed size
+The objects are spread over the output grid
+Then we can vastly reduce the complexity, and hence the size and speed of our model. In that case, FOMO will work in its optimal condition.
+
+### Fluxo de trabalho para treinamento de um modelo para detecção de objetos
 
 * Coletar dados
 * Rotular dados
