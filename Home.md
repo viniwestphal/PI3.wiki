@@ -46,9 +46,6 @@ A transferência de aprendizado pode ser feita de diferentes maneiras:
 
 - **Ajuste fino (fine-tuning)**: ao invés de manter as camadas pré-treinadas fixas, os pesos de algumas ou de todas as camadas são ajustados ou refinados usando o novo conjunto de dados. O ajuste fino permite que o modelo se adapte aos detalhes da nova tarefa, ao mesmo tempo em que aproveita o conhecimento adquirido do modelo pré-treinado.
 
-### Detecção de Objetos
-Detecção de objetos é uma técnica de visão computacional usada para identificar e localizar objetos dentro de imagens ou vídeos. Envolve a detecção de instâncias de objetos dentro de uma imagem e determinar sua classe ou categoria específica, assim como sua localização específica dentro da imagem.
-
 ### Computação de borda
 Computação de borda é um conceito na computação que envolve processamento de informação mais próximo de onde é realizada a geração dos dados, ao invés de depender de um servidor centralizado baseado em nuvem. O modelo busca trazer poder computacional e armazenamento mais próximos de onde as informações são geradas, tipicamente dentro ou perto da "borda" da rede de informações, reduzindo latência e uso de largura de banda enquanto permite tempos de resposta mais rápidos e um processamento de dados mais eficiente.
 
@@ -58,14 +55,22 @@ Esse conceito está fortemente atrelado ao conceito de computação de borda, on
 
 Entretanto, desenvolver modelos TinyML requer otimização e criação de algoritmos leves para que possam executar de maneira eficiente dentro das restrições desses dispositivos. Técnicas como quantização de modelo, poda e arquiteturas especializadas são usadas para reduzir o tamanho dos modelos ainda mantendo uma precisão aceitável.
 
+### Detecção de Objetos
+Detecção de objetos é uma técnica de visão computacional usada para identificar e localizar objetos dentro de imagens ou vídeos. Envolve a detecção de instâncias de objetos dentro de uma imagem, determinar sua classe ou categoria específica, assim como sua localização específica dentro da imagem.
+
 ### Modelos de detecção de objetos
-Existem diversas abordagens para detecção de objetos, alguns dos métodos mais populares incluem o uso de abordagens baseadas em Aprendizado Profundo, que utilizam redes neurais profundas, como Redes Neurais Convolucionais (CNNs).
+Existem diversas abordagens para detecção de objetos, alguns dos métodos mais populares incluem o uso de abordagens baseadas em Aprendizado Profundo que utilizam redes neurais profundas, como Redes Neurais Convolucionais (CNNs).
 
-* YOLO: uma arquitetura proeminente para detecção de objetos é YOLO (You Only Look Once), um sistema de detecção de objetos em tempo real que divide uma imagem em grades e prevê caixas delimitadores (bounding boxes) e probabilidade de classes partindo diretamente das células da grade.
+YOLO: uma arquitetura proeminente para detecção de objetos é YOLO (You Only Look Once), um sistema de detecção de objetos em tempo real que divide uma imagem em grades e prevê caixas delimitadoras (bounding boxes) e probabilidade de classes partindo diretamente das células da grade.
+Entretanto, executar YOLO em dispositivos embarcados pode apresentar várias limitações devido às restrições de recursos e requisitos computacionais do algoritmo, principalmente alcançar desempenho satisfatório em tempo real (por exemplo, 30 quadros por segundo) para detecção de objetos. Taxas de quadros mais baixas podem afetar a usabilidade em aplicações que exigem processamento em tempo real. A otimização do YOLO para dispositivos embarcados requer técnicas especializadas, como quantização de modelo, poda ou o uso de variantes mais leves do modelo (como Tiny YOLO), sacrificando precisão em troca de uma velocidade de inferência mais rápida e menos requisitos computacionais.
 
-* MobileNet V2:
 
-* FOMO: 
+FOMO: (Faster Objects, Moving Objects) é um modelo que implementa uma versão simplificada de detecção de objetos, chamada também de detecção constrita de objetos, para casos onde o tamanho do objeto não é relevante, apenas sua posição na imagem. Ao invés de utilizar caixas delimitadoras, é feita uma detecção baseada nos centróides dos objetos, sendo uma abordagem que foi pensada especificamente para executar detecção de objetos em microcontroladores.
+FOMO divide uma imagem de entrada em uma grade e executa o equivalente a classificação de imagem em todas as células da grade de forma independente e em paralelo. Por padrão, o tamanho da grade é de 8x8 pixels, o que significa que para uma imagem de 96x96, a saída será de 12x12, conforme a figura abaixo.
+
+![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo.png)
+
+Entretanto, assim como numa versão mais leve do modelo YOLO, o modelo FOMO trás consigo desvantagens.
 
 ### Treinamento
 * Fluxo de trabalho
