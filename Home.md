@@ -66,36 +66,28 @@ Entretanto, executar YOLO em dispositivos embarcados pode apresentar várias lim
 
 
 FOMO: (Faster Objects, Moving Objects) é um modelo que implementa uma versão simplificada de detecção de objetos, chamada também de detecção constrita de objetos, para casos onde o tamanho do objeto não é relevante, apenas sua posição na imagem. Ao invés de utilizar caixas delimitadoras, é feita uma detecção baseada nos centróides dos objetos, sendo uma abordagem que foi pensada especificamente para executar detecção de objetos em microcontroladores.
-FOMO divide uma imagem de entrada em uma grade e executa o equivalente a classificação de imagem em todas as células da grade de forma independente e em paralelo. Por padrão, o tamanho da grade é de 8x8 pixels, o que significa que para uma imagem de 96x96, a saída será de 12x12, conforme a figura abaixo.
 
-![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo.png)
-
-A resolução pode ser ajustada dependendo da situação de uso, é possível treinar o modelo em uma resolução menor, e redimensioná-la durante a inferência.
-Devido a natureza totalmente convolucional do modelo FOMO, apenas a proporção da imagem é fixa e é possível usá-lo como complemento para qualquer rede convolucional de imagens (incluindo modelos de transferência de aprendizado)
-De acordo com seus desenvolvedores, o modelo FOMO pode ter um desempenho muito melhor em um maior número de objetos pequenos do que YOLOv5.
-
-Entretanto, assim como numa versão mais leve do modelo YOLO, o modelo FOMO trás consigo desvantagens e limitações.
-
-Observa-se que tamanho das células das grades é de 1/8 da resolução de entrada num formato quadrado, é ideal que os objetos sejam todos de tamanho similar e ocupem uma grade por completo. 
-Isso porque FOMO executa a detecção de objetos em cada uma das células e determina a probabilidade de um objeto estar presente naquela célula. Então é escolhido o objeto com maior probabilidade daquela célula para representar o centroide. 
+FOMO divide uma imagem de entrada em uma grade e executa o equivalente a classificação de imagem em todas as células da grade de forma independente e em paralelo. Por padrão, o tamanho da grade é de 8x8 pixels, o que significa que para uma imagem de 96x96, a saída será de 12x12.
+Em outras palavras, FOMO executa a detecção de objetos em cada uma das células e determina a probabilidade de um objeto estar presente naquela célula. 
+Para um resolução de entrada de 96x96, observa-se na figura abaixo (contendo parafusos) que o tamanho das células das grades é de 1/8 da resolução de entrada e em um formato quadrado. 
 
 ![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo_inference.png)
 
-É ideal que os objetos sejam todos de tamanho similar. Como FOMO executa detecção de objetos em cada uma das grades, que basicamente são quadrados com 1/8 da resolução de entrada, é possíve
+Para determinar o centroide de um objeto, é então escolhida a célula com maior probabilidade de conter determinado objeto, enquanto as células adjacentes são ignoradas. 
 
-Works better if the objects have a similar size
+![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo_inference_done.png)
 
-FOMO can be thought of as object detection where the bounding boxes are all square and, with the default configuration, 1/8th of the resolution of the input. This means it operates best when the objects are all of a similar size. For many use cases, for example, those with a fixed location of the camera, it isn't a problem.
+Com essas observações nota-se que o cenário ideal para utilização do modelo FOMO envolve objetos que sejam todos de tamanho similar, e ocupem pelo menos uma grade por completo. Também é importante que objetos distintos não estejam tão próximos uns dos outros, pois se objetos diferentes ocuparem a mesma célula da grade, apenas o objeto de maior probabilidade será considerado. Uma maneira de contornar essa limitação seria aumentando a resolução da imagem como na figura abaixo (320x320), aumentando assim o número de células, porém exigindo mais poder computacional do dispositivo embarcado.
 
-Objects shouldn’t be too close to each other.
+![](https://github.com/viniwestphal/PI3/blob/main/Figuras/320x320_fomo.png)
 
-If your classes are “screw,” “nail,” “bolt,” each cell (or grid) will be either “screw,” “nail,” “bolt,” and "background.” It's thus not possible to detect distinct objects where their centroids occupy the same cell in the output. It is possible, though, to increase the resolution of the image (or to decrease the heat map factor) to reduce this limitation.
+Dada essas limitações percebe-se que FOMO é melhor aplicado em situações onde a posição da câmera é fixa, para objetos de tamanho similar e que estejam a uma mesma distância da câmera. 
 
-In short, if we make the following two constraining assumptions:
+A resolução da imagem pode ainda ser ajustada dependendo da situação de uso, é possível treinar o modelo em uma resolução menor, e redimensioná-la durante a inferência, isso permite adaptar um modelo já existente para diferentes dispositivos embarcados.
+Devido a natureza totalmente convolucional do modelo FOMO, apenas a proporção da imagem é fixa e é possível usá-lo como complemento para qualquer rede convolucional de imagens (incluindo modelos de transferência de aprendizado).
 
-All bounding boxes are square and have a fixed size
-The objects are spread over the output grid
-Then we can vastly reduce the complexity, and hence the size and speed of our model. In that case, FOMO will work in its optimal condition.
+De acordo com seus desenvolvedores, o modelo FOMO pode ter um desempenho muito melhor em um maior número de objetos pequenos do que YOLOv5.
+Isso torna FOMO um modelo bastante atrativo para implementar detecção de objetos a um microcontrolador, tendo em vista que já foi projetado para essa função.
 
 ### Fluxo de trabalho para treinamento de um modelo para detecção de objetos
 
@@ -107,6 +99,8 @@ Then we can vastly reduce the complexity, and hence the size and speed of our mo
 
 ### Edge Impulse
 Edge Impulse é uma plataforma projetada para gerenciar modelos de aprendizado de máquina em dispositivos de borda, sem a necessidade de um conhecimento extenso em ciência de dados ou sistemas embarcados. A plataforma simplifica todo o fluxo de trabalho, simplificando o processo de aquisição de dados, treinamento, e implementação, permitindo desenvolvedores criar e executar modelos de aprendizado de máquina para dispositivos de borda de maneira eficiente.
+
+Uma das vantagens da utilização da plataforma Edge Impulse é que seus desenvolvedores são os mesmos do modelo FOMO, permitindo a implementação a diversos dispositivos embarcados de maneira facilitada.
 
 ## Resultados e Discussão
 ### Escolha do Microcontrolador
