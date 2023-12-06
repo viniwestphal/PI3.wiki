@@ -16,13 +16,10 @@ Implementar uma câmera baseada em microcontroladores capaz de detectar veículo
 - Implementar e testar o modelo em um microcontrolador.
 
 ## Metodologia
-Este capítulo trata das ferramentas utilizadas para desenvolvimento do projeto. Em ordem cronológica, foi realizada uma revisão de literatura abordando os conceitos de sistemas embarcados, o uso de módulos de câmera integrados a microcontroladores, os conceitos básicos de aprendizado de máquina voltado à visão computacional para detecção de objetos, e como a implementação de aprendizado de máquina em sistemas embarcados pode ser feita através de TinyML. Em seguida é feita uma análise dos principais modelos de detecção de objetos e suas principais limitações para sistemas embarcados. Por fim busca-se treinar um modelo para detecção de veículos para testar seu funcionamento rodando diretamente em um microcontrolador utilizando uma câmera integrada. 
+Este capítulo trata das ferramentas utilizadas para desenvolvimento do projeto. Em ordem cronológica, foi realizada uma revisão de literatura abordando os conceitos de sistemas embarcados, o uso de módulos de câmera integrados a microcontroladores, os conceitos básicos de aprendizado de máquina voltado à visão computacional para detecção de objetos, e como a implementação de aprendizado de máquina em sistemas embarcados pode ser feita através de TinyML. Em seguida é feita uma análise dos principais modelos de detecção de objetos e suas principais limitações para sistemas embarcados. Por fim busca-se um modelo que tenha uma implementação viável para detecção de veículos a fim de testar seu funcionamento rodando diretamente em um microcontrolador utilizando uma câmera integrada. 
 
 ### Sistemas embarcados
 Sistemas embarcados são sistemas computacionais especializados, projetados incluindo uma combinação de hardware eletrônico e partes mecânicas junto a software para desempenhar uma função específica. Sistemas embarcados modernos são geralmente baseados em microcontroladores, o que acarreta em restrições em termos de poder de processamento, memória e armazenamento. São otimizados para eficiência e possuem recursos limitados em comparação à sistemas computacionais de uso geral. 
-
-### Computação de borda
-Computação de borda é um conceito na computação que envolve processamento de informação mais próximo de onde é realizada a geração dos dados, ao invés de depender de um servidor centralizado baseado em nuvem. O termo surge pois o modelo busca trazer poder computacional e armazenamento mais próximos de onde as informações são geradas, tipicamente dentro ou perto da "borda" da rede de informações, reduzindo latência e uso de largura de banda enquanto permite tempos de resposta mais rápidos e um processamento de dados mais eficiente.
 
 ### Microcontroladores
 De maneira geral, microcontroladores são circuitos integrados compactos que funcionam como um pequeno computador em um único chip semicondutor. São projetados para uso em aplicações embarcadas, em contraste com os microprocessadores usados em computadores pessoais ou em outra aplicação de propósito geral composta por vários chips discretos. Operam de maneira eficiente com um consumo de potência mínimo, o que os torna ideal para dispositivos alimentados por bateria ou sistemas onde a eficiência de energia é crucial.
@@ -36,45 +33,60 @@ Existem diversos microcontroladores disponíveis no mercado que suportam interfa
 - Arduino: o popular microcontrolador Arduino não possui suporte nativo à câmeras, porém existem "shields" para serem usados para interface de câmeras. Entretanto o Arduino também não possui suporte nativo a Wi-Fi e leitor de cartão microSD, o que o torna uma opção menos atrativa em comparação aos demais microcontroladores que já possuem essas funções.
 
 ### Aprendizado de máquina
-Aprendizado de máquina é um subcampo da Inteligência Artificial (IA) que envolve a criação de algoritmos e modelos que permitem computadores aprender e fazer previsões ou decisões baseado em dados, sem programação explícita. O objetivo primário do aprendizado de máquina é desenvolver algoritmos que possam aprender automaticamente e melhorar a partir de experiência ou informações.
-
-### Redes Neurais
+Aprendizado de máquina é um subcampo da Inteligência Artificial (IA) que envolve a criação de algoritmos e modelos que permitem computadores aprender e fazer previsões ou decisões baseado em dados, sem programação explícita. O objetivo primário do aprendizado de máquina é desenvolver algoritmos que possam aprender automaticamente e melhorar a partir de experiência ou informações. Existem vários tipos de aprendizado de máquina, cada um com abordagens distintas para a construção de modelos e a realização de tarefas específicas, com destaque para Aprendizado Supervisionado, Aprendizado Não Supervisionado, Aprendizado Semi-Supervisionado, Aprendizado por Reforço e Aprendizado Profundo.
 
 ### Aprendizado Profundo
+Aprendizado Profundo (Deep Learning) é uma subárea do aprendizado de máquina baseada em redes neurais artificiais compostas por várias camadas de nós interconectados, também conhecidos como neurônios, organizados da seguinte forma: uma camada de entrada (input layer), uma ou várias camadas ocultas (hidden layers) e uma camada de saída (output layer). A capacidade dessas redes são capazes de aprender padrões complexos e representações a partir de dados brutos têm possibilitado sucesso em tarefas de visão computacional.
 
-### Aprendizado de máquina minúsculo (TinyML)
-Aprendizado de máquina minúsculo (do inglês TinyML) se refere ao campo de Aprendizado de Máquina que foca em executar modelos diretamente em dispositivos com recursos limitados como microcontroladores.
-Esse conceito está fortemente atrelado ao conceito de computação de borda, onde combinando as tecnologias busca-se a implementação de modelos de aprendizado de máquina diretamente nos dispositivos de borda, aumentando ainda mais sua capacidades para análise, automação e tomada de decisões local, sem depender fortemente de uma infraestrutura centralizada de nuvem. 
+### Transferência de Aprendizado
+Um dos componentes chave do Aprendizado Profundo inclui a técnica de Transferência de Aprendizado (Transfer Learning). Essa técnica envolve a utilização de modelos pré treinados em grandes bancos de dados e ajustá-los (fine-tuning) para tarefas específicas, ao invés de iniciar o processo de treinamento do zero. Isso poupa recursos computacionais e tempo, permitindo o trabalho com um conjunto de dados menor.
+A transferência de aprendizado pode ser feita de diferentes maneiras:
 
-Entretanto, desenvolver modelos TinyML requer otimização e criação de algoritmos leves para que possam executar de maneira eficiente dentro das restrições desses dispositivos. Técnicas como quantização de modelo, poda e arquiteturas especializadas são usadas para reduzir o tamanho dos modelos ainda mantendo uma precisão aceitável.
+- **Extração de características**: nas camadas iniciais de um modelo pré-treinado, que capturam características gerais, pode-se utilizar um extrator de características fixo. Os pesos dessas camadas são congelados, e apenas as camadas finais são retreinadas no novo conjunto de dados para a tarefa específica. Este método é eficaz quando o novo conjunto de dados é relativamente pequeno ou similar ao conjunto de dados original.
+
+- **Ajuste fino (fine-tuning)**: ao invés de manter as camadas pré-treinadas fixas, os pesos de algumas ou de todas as camadas são ajustados ou refinados usando o novo conjunto de dados. O ajuste fino permite que o modelo se adapte aos detalhes da nova tarefa, ao mesmo tempo em que aproveita o conhecimento adquirido do modelo pré-treinado.
 
 ### Detecção de Objetos
 Detecção de objetos é uma técnica de visão computacional usada para identificar e localizar objetos dentro de imagens ou vídeos. Envolve a detecção de instâncias de objetos dentro de uma imagem e determinar sua classe ou categoria específica, assim como sua localização específica dentro da imagem.
+
+### Computação de borda
+Computação de borda é um conceito na computação que envolve processamento de informação mais próximo de onde é realizada a geração dos dados, ao invés de depender de um servidor centralizado baseado em nuvem. O modelo busca trazer poder computacional e armazenamento mais próximos de onde as informações são geradas, tipicamente dentro ou perto da "borda" da rede de informações, reduzindo latência e uso de largura de banda enquanto permite tempos de resposta mais rápidos e um processamento de dados mais eficiente.
+
+### Aprendizado de máquina minúsculo (TinyML)
+Aprendizado de máquina minúsculo (do inglês Tiny Machine Learning) se refere ao campo de Aprendizado de Máquina que foca em executar modelos diretamente em dispositivos com recursos limitados como microcontroladores.
+Esse conceito está fortemente atrelado ao conceito de computação de borda, onde combinando as tecnologias busca-se a implementação de modelos de aprendizado de máquina diretamente nos dispositivos de borda, aumentando ainda mais sua capacidades para análise, automação e tomada de decisões local, sem depender fortemente de uma infraestrutura centralizada de nuvem. 
+
+Entretanto, desenvolver modelos TinyML requer otimização e criação de algoritmos leves para que possam executar de maneira eficiente dentro das restrições desses dispositivos. Técnicas como quantização de modelo, poda e arquiteturas especializadas são usadas para reduzir o tamanho dos modelos ainda mantendo uma precisão aceitável.
 
 ### Modelos de detecção de objetos
 Existem diversas abordagens para detecção de objetos, alguns dos métodos mais populares incluem o uso de abordagens baseadas em Aprendizado Profundo, que utilizam redes neurais profundas, como Redes Neurais Convolucionais (CNNs).
 
 * YOLO: uma arquitetura proeminente para detecção de objetos é YOLO (You Only Look Once), um sistema de detecção de objetos em tempo real que divide uma imagem em grades e prevê caixas delimitadores (bounding boxes) e probabilidade de classes partindo diretamente das células da grade.
 
+* MobileNet V2:
+
 * FOMO: 
 
 ### Treinamento
-* Workflow
+* Fluxo de trabalho
 
 * Coletar dados
 * Rotular dados
 * Treinar o modelo
-
-
-### Implantação
-* Exportar o modelo
+* Avaliar o modelo
 * Executar o modelo
 
+### Edge Impulse
+Edge Impulse é uma plataforma projetada para gerenciar modelos de aprendizado de máquina em dispositivos de borda, sem a necessidade de um conhecimento extenso em ciência de dados ou sistemas embarcados. A plataforma simplifica todo o fluxo de trabalho, simplificando o processo de aquisição de dados, treinamento, e implementação, permitindo desenvolvedores criar e executar modelos de aprendizado de máquina para dispositivos de borda de maneira eficiente.
 
 ## Resultados e Discussão
 ### Escolha do Microcontrolador
+
 ### Configuração & teste da câmera
+
 ### Treinando o Modelo
-### Implementação 
+
+### Implementação em um ESP32-CAM
+
 
 ## Considerações finais
