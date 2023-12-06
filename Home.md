@@ -72,6 +72,9 @@ Existem diversas abordagens para detecção de objetos, alguns dos métodos mais
 
 
 ## Resultados e Discussão
-
+### Escolha do Microcontrolador
+### Configuração & teste da câmera
+### Treinando o Modelo
+### Implementação 
 
 ## Considerações finais
