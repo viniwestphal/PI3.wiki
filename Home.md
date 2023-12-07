@@ -16,7 +16,7 @@ Implementar uma câmera baseada em microcontroladores capaz de detectar veículo
 - Implementar e testar o modelo em um microcontrolador.
 
 ## Metodologia
-Este capítulo trata das ferramentas utilizadas para desenvolvimento do projeto. Em ordem cronológica, foi realizada uma revisão de literatura abordando os conceitos de sistemas embarcados, o uso de módulos de câmera integrados a microcontroladores, os conceitos básicos de aprendizado de máquina voltado à visão computacional para detecção de objetos, e como a implementação de aprendizado de máquina em sistemas embarcados pode ser feita através de TinyML. Em seguida é feita uma análise dos principais modelos de detecção de objetos e suas principais limitações para sistemas embarcados. Por fim busca-se um modelo que tenha uma implementação viável para detecção de veículos a fim de testar seu funcionamento rodando diretamente em um microcontrolador utilizando uma câmera integrada. 
+Este capítulo trata das ferramentas utilizadas para desenvolvimento do projeto. Em ordem cronológica, foi realizada uma revisão de literatura abordando os conceitos de sistemas embarcados, o uso de módulos de câmera integrados a microcontroladores, os conceitos básicos de aprendizado de máquina voltado à visão computacional para detecção de objetos, e como a implementação de aprendizado de máquina em sistemas embarcados pode ser feita através de TinyML. Em seguida é feita uma análise dos principais modelos de detecção de objetos e suas principais limitações para sistemas embarcados. Por fim busca-se um modelo de detecção de objetos que tenha uma implementação viável rodando diretamente em um microcontrolador utilizando uma câmera integrada, buscando treiná-lo para detecção de veículos.
 
 ### Sistemas embarcados
 Sistemas embarcados são sistemas computacionais especializados, projetados incluindo uma combinação de hardware eletrônico e partes mecânicas junto a software para desempenhar uma função específica. Sistemas embarcados modernos são geralmente baseados em microcontroladores, o que acarreta em restrições em termos de poder de processamento, memória e armazenamento. São otimizados para eficiência e possuem recursos limitados em comparação à sistemas computacionais de uso geral. 
@@ -31,6 +31,8 @@ Existem diversos microcontroladores disponíveis no mercado que suportam interfa
 - Raspberry Pi: apesar de não ser estritamente um microcontrolador, as placas Raspberry Pi são computadores de placa única (single-board computers) que suportam módulos de câmera, sendo capazes de gerenciar tarefas de processamento de imagem, ainda permitindo uma configuração embarcada. Assim como o ESP32-CAM, também incluem Wi-Fi e leitor para cartão microSD.
 
 - Arduino: o popular microcontrolador Arduino não possui suporte nativo à câmeras, porém existem "shields" para serem usados para interface de câmeras. Entretanto o Arduino também não possui suporte nativo a Wi-Fi e leitor de cartão microSD, o que o torna uma opção menos atrativa em comparação aos demais microcontroladores que já possuem essas funções.
+
+A inclusão de Wi-Fi no microcontrolador permite que o vídeo da câmera seja transmitido via rede, permitindo monitoramento remoto e também teste do funcionamento da câmera.
 
 ### Aprendizado de máquina
 Aprendizado de máquina é um subcampo da Inteligência Artificial (IA) que envolve a criação de algoritmos e modelos que permitem computadores aprender e fazer previsões ou decisões baseado em dados, sem programação explícita. O objetivo primário do aprendizado de máquina é desenvolver algoritmos que possam aprender automaticamente e melhorar a partir de experiência ou informações. Existem vários tipos de aprendizado de máquina, cada um com abordagens distintas para a construção de modelos e a realização de tarefas específicas, com destaque para Aprendizado Supervisionado, Aprendizado Não Supervisionado, Aprendizado Semi-Supervisionado, Aprendizado por Reforço e Aprendizado Profundo.
@@ -62,7 +64,7 @@ Detecção de objetos é uma técnica de visão computacional usada para identif
 Existem diversas abordagens para detecção de objetos, alguns dos métodos mais populares incluem o uso de abordagens baseadas em Aprendizado Profundo que utilizam redes neurais profundas, como Redes Neurais Convolucionais (CNNs).
 
 YOLO: uma arquitetura proeminente para detecção de objetos é YOLO (You Only Look Once), um sistema de detecção de objetos em tempo real que divide uma imagem em grades e prevê caixas delimitadoras (bounding boxes) e probabilidade de classes partindo diretamente das células da grade.
-Entretanto, executar YOLO em dispositivos embarcados pode apresentar várias limitações devido às restrições de recursos e requisitos computacionais do algoritmo, principalmente alcançar desempenho satisfatório em tempo real (por exemplo, 30 quadros por segundo) para detecção de objetos. Taxas de quadros mais baixas podem afetar a usabilidade em aplicações que exigem processamento em tempo real. A otimização do YOLO para dispositivos embarcados requer técnicas especializadas, como quantização de modelo, poda ou o uso de variantes mais leves do modelo (como Tiny YOLO), sacrificando precisão em troca de uma velocidade de inferência mais rápida e menos requisitos computacionais.
+Entretanto, executar YOLO em dispositivos embarcados pode apresentar várias limitações devido às restrições de recursos e requisitos computacionais do algoritmo, como alcançar desempenho satisfatório em tempo real alcançando 30 quadros por segundo, por exemplo. Taxas de quadros mais baixas podem afetar a usabilidade em aplicações que exigem processamento em tempo real. A otimização do YOLO para dispositivos embarcados requer técnicas especializadas, como quantização de modelo, poda ou o uso de variantes mais leves do modelo (como Tiny YOLO), sacrificando precisão em troca de uma velocidade de inferência mais rápida e menos requisitos computacionais, e ainda não há garantia que o modelo terá um desempenho satisfatório nesses dispositivos.
 
 
 FOMO: (Faster Objects, Moving Objects) é um modelo que implementa uma versão simplificada de detecção de objetos, chamada também de detecção constrita de objetos, para casos onde o tamanho do objeto não é relevante, apenas sua posição na imagem. Ao invés de utilizar caixas delimitadoras, é feita uma detecção baseada nos centróides dos objetos, sendo uma abordagem que foi pensada especificamente para executar detecção de objetos em microcontroladores.
@@ -89,13 +91,18 @@ Devido a natureza totalmente convolucional do modelo FOMO, apenas a proporção 
 De acordo com seus desenvolvedores, o modelo FOMO pode ter um desempenho muito melhor em um maior número de objetos pequenos do que YOLOv5.
 Isso torna FOMO um modelo bastante atrativo para implementar detecção de objetos a um microcontrolador, tendo em vista que já foi projetado para essa função.
 
-### Fluxo de trabalho para treinamento de um modelo para detecção de objetos
+### Fluxo de trabalho para detecção de objetos
+Um fluxo de trabalho típico para detecção de objetos envolve diversas etapas, sendo elas:
 
-* Coletar dados
-* Rotular dados
-* Treinar o modelo
-* Avaliar o modelo
-* Executar o modelo
+* **Coleta de dados**: envolve reunir um conjunto de dados diversificado contendo imagens relevantes dos objetos que se deseja detectar. Então é necessário rotular os objetos de interesse com caixas delimitadoras. O conjunto de dados é dividido em conjuntos de treinamento e teste, sendo um divisão comum 80-20 para transferência de aprendizado.
+
+* **Pré-processamento de dados**: as imagens são redimensionadas para um tamanho padronizado.
+
+* **Treinar o modelo**: é então escolhida uma arquitetura de modelo pré-existente e que atende aos requisitos de precisão, velocidade e restrições de recursos. Se o conjunto de dados for grande o suficiente é possível treinar o modelo do zero, mas também é possível utilizar transferência de aprendizado começando com um modelo pré-treinado em um conjunto grande de dados como COCO e fazer seu ajuste fino para um conjunto de dados específico.
+
+* **Avaliar o modelo**: o modelo treinado é avaliado usando o conjunto de teste para medir seu desempenho em termos de precisão, sendo uma etapa importante antes da implementação do modelo caso não atenda a requisitos mínimos de precisão.
+
+* **Executar o modelo**: o modelo treinado é implementado em um sistema para uso no mundo real .
 
 ### Edge Impulse
 Edge Impulse é uma plataforma projetada para gerenciar modelos de aprendizado de máquina em dispositivos de borda, sem a necessidade de um conhecimento extenso em ciência de dados ou sistemas embarcados. A plataforma simplifica todo o fluxo de trabalho, simplificando o processo de aquisição de dados, treinamento, e implementação, permitindo desenvolvedores criar e executar modelos de aprendizado de máquina para dispositivos de borda de maneira eficiente.
@@ -103,13 +110,27 @@ Edge Impulse é uma plataforma projetada para gerenciar modelos de aprendizado d
 Uma das vantagens da utilização da plataforma Edge Impulse é que seus desenvolvedores são os mesmos do modelo FOMO, permitindo a implementação a diversos dispositivos embarcados de maneira facilitada.
 
 ## Resultados e Discussão
+Esta seção aborda as etapas de implementação de um modelo de detecção de objetos em um microcontrolador com câmera integrada, desde a escolha do microcontrolador, treinamento do modelo de detecção de objetos, até execução no microcontrolador de escolha. 
+
 ### Escolha do Microcontrolador
+Baseando-se na revisão de literatura, a escolha do microcontrolador ficou entre as placas que já possuem Wi-Fi e câmera integrados: o ESP32-CAM e um modelo de placa Raspberry Pi. Em termos de preço, um ESP32-CAM tem um custo de R$65,00 incluindo a câmera, enquanto a placa Raspberry Pi mais básica contendo Wi-fi, o modelo Raspberry Pi Zero W, tem um custo de R$150,00 mais um acréscimo de R$40,00 para o módulo de câmera mais básico. O modelo mais popular Raspberry Pi 4 oferece mais recursos computacionais em comparação ao modelo Zero W, mas com um preço muito mais elevado partindo da faixa dos R$500,00, tornando sua aquisição díficil.
+
+Dessa forma, optou-se por utilizar um ESP32-CAM devido ao seu custo, e por já possuir os requisitos mínimos do projeto. 
 
 ### Configuração & teste da câmera
+A configuração do ESP32-CAM pode ser feita através do Arduino IDE, sendo necessários adicionar o gerenciador de placas ESP na aba "Boards Manager", selecionando "esp32 by Espressif Systems".
 
 ### Treinando o Modelo
+O modelo foi treinado com auxílio da plataforma Edge Impulse. A primeira etapa envolve a coleta de dados, capturando imagens dos objetos de interesse. Isso pode ser feito de diversas formas, utilizando webcams, smartphones ou até mesmo o próprio ESP32-CAM. Para utilizar o ESP32-CAM a biblioteca "EloquentESP32cam" inclui um "sketch" que permite conectar remotamente ao ESP32-CAM por meio da rede Wi-Fi pelo navegador, fotografar imagens de baixa resolução e descarregá-las no computador.
+
+### Testando o modelo
+O teste ao vivo do modelo pode ser feito via nuvem através da câmera do smartphone.
+
 
 ### Implementação em um ESP32-CAM
+A implementação do modelo no ESP32-CAM pode exportando o modelo como uma biblioteca do Arduino
+
+### 
 
 
 ## Considerações finais
