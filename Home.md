@@ -73,7 +73,7 @@ Para um resolução de entrada de 96x96, observa-se na figura abaixo (contendo p
 
 ![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo_inference.png)
 
-Para determinar o centroide de um objeto, é então escolhida a célula com maior probabilidade de conter determinado objeto, enquanto as células adjacentes são ignoradas. 
+Para determinar o centroide de um objeto, é então escolhida a célula com maior probabilidade de conter determinado objeto, enquanto as células adjacentes com probabilidade menor de conter o mesmo objeto são ignoradas. 
 
 ![](https://github.com/viniwestphal/PI3/blob/main/Figuras/96x96_fomo_inference_done.png)
 
